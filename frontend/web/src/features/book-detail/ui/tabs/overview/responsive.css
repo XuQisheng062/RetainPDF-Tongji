@@ -1,0 +1,29 @@
+/* 书籍详情 · 概览页签（BookDetailOverviewTab）：窄屏（≤ 719px）适配。
+ *
+ * @owns book-detail */
+
+@media (max-width: 719px) {
+  /* 五格排成两列，花费独占最后一行。 */
+  .book-detail-overview-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .book-detail-overview-facts > div,
+  .book-detail-overview-facts > div:nth-child(n + 4) {
+    grid-column: span 1;
+  }
+
+  .book-detail-overview-facts > div:nth-child(5) {
+    grid-column: span 2;
+  }
+
+  .book-detail-overview-row {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .book-detail-overview-danger {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}

@@ -1,0 +1,37 @@
+/* 主页外壳核心：页面根、app-shell 栅格，以及问答视图挂载时的外壳布局。
+ * 顶栏、底栏、书架、合集等已挪到各自组件旁边；外壳选择器归属门禁仍以本文件为准。 */
+
+@utility page {
+  @apply mx-auto flex w-full max-w-[980px] flex-col gap-4 px-5 py-4 lg:gap-5 lg:px-8 lg:py-6;
+  align-items: center;
+
+  @media (max-width: 767px) {
+    padding-inline: 1rem;
+  }
+}
+
+@utility app-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  justify-content: flex-start;
+  max-width: none;
+  gap: 0;
+  /* 廊道密度走 L3 token（themes/_component-defaults.css），皮肤可覆盖；
+   * 窄屏值默认跟随常规值，皮肤想收窄只覆盖 --shell-pad-inline-narrow */
+  padding: 0 var(--shell-pad-inline);
+
+  @media (max-width: 900px) {
+    padding: 0 var(--shell-pad-inline-narrow);
+  }
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+
+  & .hero {
+    margin-bottom: 0.35rem;
+  }
+}

@@ -1,0 +1,79 @@
+/* 左栏「待处理」页签（ReaderSidebarLists.tsx 的 ReaderIssueList）：按类分组（没翻成、内容问题、版面放不下）。
+ * 2026-11-27 以前是底栏的按钮加弹出框。 */
+
+.reader-issues {
+  display: grid;
+  gap: 8px;
+}
+
+.reader-issues-hint {
+  margin: 0 4px;
+  color: var(--muted);
+  font-size: var(--ui-text-xs, 12px);
+}
+
+.reader-issues-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 4px 4px;
+  color: var(--muted);
+  font-size: var(--ui-text-xs, 12px);
+  font-weight: 650;
+}
+
+.reader-issues-group h4 span {
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-issues-group[data-issue-kind="failed"] h4 {
+  color: var(--danger);
+}
+
+.reader-issues-group ol {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reader-issues-item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--ui-radius-sm, 6px);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.reader-issues-item:hover,
+.reader-issues-item[aria-current="true"] {
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+}
+
+.reader-issues-title {
+  font-size: var(--ui-text-sm, 13px);
+  font-weight: 600;
+}
+
+.reader-issues-page {
+  color: var(--muted);
+  font-size: var(--ui-text-xs, 12px);
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-issues-detail {
+  overflow: hidden;
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--ui-text-xs, 12px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,76 @@
+/* 阅读器 CSS 入口（真值）。
+ * frontend/web 的代理构建为 dist/css/reader.css；包构建为 dist/styles.css。
+ * 当前运行时只使用 react-pdf ReaderApp。
+ *
+ * 边界：禁止 import library-* / status-* / book-detail / credential-* 等主页域。
+ * 共享仅限 tokens / base / dialog-shell / download-toast。
+ *
+ * 本文件由 frontend/web/src/styles/entries/reader.css 代理导入。
+ */
+@import "./core/tailwind-theme.css";
+/* 提问窗（@retainpdf/ask）的 Tailwind 部分：动画、流光、打字光标，并扫它的源码。 */
+@import "../../ask/styles/tailwind.css";
+
+@source "../src/**/*.{js,jsx,ts,tsx}";
+@source inline("progress-bar download-toast-card");
+
+@layer tokens, base, pages;
+
+
+@import "./tokens.css" layer(tokens);
+@import "./shadcn-theme.css" layer(tokens);
+@import "./base.css" layer(base);
+/* 出错兜底卡：阅读页没有引基础组件的样式，单独引这一份（见 packages/ui/styles/error-boundary.css）。 */
+@import "../../ui/styles/error-boundary.css" layer(pages);
+/* 装饰位（顶栏两端、弹窗角花）：显示规则在 @retainpdf/ui，变量由阅读页入口按装饰包注入。 */
+@import "../../ui/styles/ornaments.css" layer(pages);
+/* 组件库的下拉框、输入框（提问窗选 agent 用 Select）。 */
+@import "../../ui/styles/field.css" layer(pages);
+/* 组件库的按钮（带 variant 的）、勾选框、分段、侧边抽屉（提问窗的记忆面板用）。 */
+@import "../../ui/styles/button.css" layer(pages);
+@import "../../ui/styles/choice.css" layer(pages);
+@import "../../ui/styles/sheet.css" layer(pages);
+/* 阅读器也吃氛围底（PDF 区仍是自己的 --reader-page）— 仅 reader variant，无主页纸台 */
+@import "./core/ambient-surface-reader.css";
+
+/* 阅读器只需最小共享：下载 toast；不用整包主页 components.utilities */
+@import "./core/download-toast.css";
+@import "./dialog-shell.css";
+
+/* —— 当前 react-pdf Reader —— */
+@import "./reader.utilities.css";
+@import "./layout.css" layer(pages);
+@import "./chrome.css" layer(pages);
+@import "./finder.css" layer(pages);
+@import "./toc-minimap.css" layer(pages);
+@import "./side-rail.css" layer(pages);
+@import "./selection.css" layer(pages);
+@import "./assistant-dock.css" layer(pages);
+@import "./content.css" layer(pages);
+@import "./react-pdf.css" layer(pages);
+@import "./live-translation.css" layer(pages);
+@import "./panel-shell.css" layer(pages);
+@import "./float-markdown.css" layer(pages);
+@import "./block-edit.css" layer(pages);
+@import "./hud.css" layer(pages);
+@import "./version-compare.css" layer(pages);
+@import "./issues.css" layer(pages);
+@import "./toolball.css" layer(pages);
+/* 足迹、按住看一眼（2026-11-30） */
+@import "./jumps.css" layer(pages);
+@import "./ink.css" layer(pages);
+@import "./highlight.css" layer(pages);
+/* 深色文档（书页黑底白字），放在 react-pdf / live-translation 后面盖住它们的底色 */
+@import "./zoom.css" layer(pages);
+@import "./ask-host.css" layer(pages);
+@import "../../ask/styles/ask.css" layer(pages);
+@import "./ask-marks.css" layer(pages);
+@import "./ask-notes.css" layer(pages);
+@import "./ask-citations.css" layer(pages);
+@import "./ask-memory.css" layer(pages);
+/* 翻译过程直播（src/trace/，2026-11-30） */
+@import "./translation-trace.css" layer(pages);
+@import "./doc-theme.css" layer(pages);
+/* Markdown 悬浮预览（含 MathJax） */
+@import "./markdown.css" layer(pages);
+@import "./markdown-blocks.css" layer(pages);

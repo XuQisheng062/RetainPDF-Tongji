@@ -1,0 +1,2 @@
+"date","branch","commits","area","type","summary","reason","validation","status","follow_up","doc"
+"2026-12-02","feat/reader-text-highlight","","frontend","feat","阅读页加文字高亮：选字后浮条上点「高亮」，按页按栏存半透明色带；再选同一段写「取消高亮」；底栏荧光笔换颜色、撤销、清本页。原文、译文、图注、引用的可选文字都能用","用户：现在标注只能用鼠标画，基于文本的高亮更符合使用习惯，希望原文和译文、所有文字（图注、引用等）都能高亮","reader 包 typecheck 过；新测试 reader-highlight 5 过；reader-extensions、reader-ink 11 过；reader-selection 19 过 1 红（Windows CRLF 让源码正则不匹配，和本改动无关）；真应用里用 CDP 选中「Vol. 122」→ 浮条出现「复制/收藏/高亮/提问」→ 点高亮后 localStorage 有记录、书页画出 1 条高亮；reader/web dist 已本地重建并打进 D 盘目录版和便携 exe","in_progress","",""

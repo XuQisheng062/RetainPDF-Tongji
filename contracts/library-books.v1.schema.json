@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retainpdf/contracts/library-books/v1",
+  "title": "删任务契约（Library Books，文件名沿用书架时期）",
+  "description": "删一个任务的返回（DELETE /api/v1/jobs/:job_id）。任务列表 GET /api/v1/jobs 和 JobListView、JobListItemView、JobFailureBriefView 等任务列表定义只在 job-status.v1（2026-10-23 删了这里重复登记的端点和抄过来的 14 个定义）。名字和 $id 沿用书架时期：书架 /api/v1/library/books（列表、删除旧地址）2026-10-22 删了，它的 LibraryBookListView / LibraryBookDetailView 等定义一起删了。生产者：backend/packages/retainpdf-jobs/src/views/common.rs（JobDeleteResultView，本契约里叫 LibraryDeleteResultView；DeleteJobQuery，本契约里叫 LibraryDeleteQuery）；消费者：@retainpdf/contracts/library-books 生成 DTO（@retainpdf/api 的 deleteJob 用 LibraryDeleteResultView）。所有响应为 {code, message, data} 信封，本契约描述 data 部分。改契约先改本文件，再重新生成 DTO 并让 Rust 与 TS 契约测试变绿。",
+  "base_path": "/api/v1/jobs",
+  "endpoints": [
+    {
+      "method": "DELETE",
+      "path": "/api/v1/jobs/:job_id",
+      "client_name": "deleteJob",
+      "transport": "json",
+      "query": "LibraryDeleteQuery",
+      "output": "LibraryDeleteResultView",
+      "rust_view": "JobDeleteResultView",
+      "note": "删一个任务和它的 -ocr 子任务，书留着；OCR 任务也能删。查询参数在 Rust 里是 DeleteJobQuery，和 LibraryDeleteQuery 同形。书架删除的旧地址 DELETE /api/v1/library/books/:job_id 2026-10-22 删了。"
+    }
+  ],
+  "definitions": {
+    "LibraryDeleteResultView": {
+      "type": "object",
+      "required": [
+        "deleted",
+        "job_id",
+        "removed_paths",
+        "removed_child_jobs"
+      ],
+      "properties": {
+        "deleted": {
+          "type": "boolean"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "removed_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed_child_jobs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "LibraryDeleteQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "不认识的查询参数 400（2026-11-24 起）。",
+      "properties": {
+        "force": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

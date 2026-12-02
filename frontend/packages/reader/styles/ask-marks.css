@@ -1,0 +1,76 @@
+/* 阅读页提问在书页上留的「?」（src/ask/ReaderAskMarks.tsx）。提问窗本身的样式在 @retainpdf/ask 的 styles/ask.css。 */
+
+/* 书页上的「?」：左边白边里。 */
+.reader-ask-marks {
+  position: absolute;
+  z-index: 6;
+  inset: 0 auto 0 0;
+  width: 0;
+  pointer-events: none;
+}
+
+.reader-ask-mark {
+  position: absolute;
+  left: 4px;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: var(--ui-radius-pill, 999px);
+  background: var(--paper);
+  color: var(--accent);
+  font-size: var(--ui-text-xs, 12px);
+  font-weight: 700;
+  pointer-events: auto;
+  cursor: var(--cursor-pointer, pointer);
+  transform: translateY(-50%);
+}
+
+/* 「截一块问」的罩子（src/ask/ReaderAskCrop.tsx）：盖住整个阅读页接鼠标，十字光标，拖出来的框。 */
+.reader-ask-crop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-hud, 36) + 20);
+  cursor: crosshair;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  touch-action: none;
+  user-select: none;
+}
+
+.reader-ask-crop-hint {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--ui-radius-pill, 999px);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--ui-text-sm, 13px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.reader-ask-crop-box {
+  position: fixed;
+  border: 1.5px solid var(--accent, #2563eb);
+  background: color-mix(in srgb, var(--accent, #2563eb) 10%, transparent);
+  pointer-events: none;
+}
+
+.reader-ask-crop-error {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  z-index: calc(var(--z-hud, 36) + 20);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--ui-radius-pill, 999px);
+  background: var(--danger, #b42318);
+  color: #fff;
+  font-size: var(--ui-text-sm, 13px);
+  transform: translateX(-50%);
+  cursor: pointer;
+}

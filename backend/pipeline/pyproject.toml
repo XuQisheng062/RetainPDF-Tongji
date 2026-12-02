@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retainpdf-pipeline"
+version = "2026.11.23"
+description = "RetainPDF OCR, translation, and rendering pipeline"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "Pillow==10.4.0",
+  "PyMuPDF==1.26.5",
+  # 10.x 而不是 7.2.0：**7.2.0 的 macOS wheel 只有 x86_64**，Apple Silicon 上
+  # `uv sync --locked` 必须从源码编译，而那要 qpdf 头文件 —— 于是 dev_stack 起不来、
+  # test:api 跑不了，Word 导出（走 retainpdf-pipeline layout-docx）整个不可用。
+  #
+  # 代码本来就兼容：这个仓库实际装的一直是 10.13（建环境的人绕过了 lockfile），
+  # 而 devtools 全套 2236 条、Rust 全量 945 条、pikepdf 专项 66 条都在它上面绿。
+  # 用到的 API 面也只有 Pdf.open/new/save、Dictionary、Array、Name、String、
+  # Object、Page、Rectangle 和内容流解析，7→10 之间都没动过。
+  "pikepdf==10.13.0.post1",
+  "requests==2.32.5",
+  "retainpdf-base",
+  "retainpdf-math",
+  "retainpdf-translation",
+  # 普通翻译引擎（2026-11-20 从翻译包拆出来）：翻译 worker 按 translation.engine 经引擎登记表加载，精修、表格翻译直接用
+  "retainpdf-translation-classic",
+  # 翻译引擎 agent 的接线（2026-11-20 从翻译包挪进 agent 包，带 engine extra 才装它的依赖）
+  "retainpdf-translation-agent[engine]",
+  # 表格 agent（2026-11-25 从普通翻译包拆出来）：表格翻译阶段直接用，接线在 engine extra
+  "retainpdf-table-agent[engine]",
+  # 目录 agent（2026-11-25）：和普通翻译同步跑，给目录条目和对上的正文标题定译（translate/toc_stage.py），接线在 engine extra
+  "retainpdf-toc-agent[engine]",
+  "urllib3==2.5.0",
+]
+
+[project.optional-dependencies]
+# 扫描件（页上没有文字层）的行间公式编号：CPU 上跑的小 OCR 模型截图识别（2026-11-26，
+# ocr/document_schema/formula_number_ocr.py）。用 rapidocr 包里自带的 PP-OCRv6 small 检测、识别模型，不联网下载。
+# 做成 extra 而不是必装：没装时这一步跳过（统计里记 ocr_engine_unavailable），翻译和归一化照常。
+# 后端工作区（Docker、CI、开发环境）装上它；桌面安装包的依赖清单另由前端接（docs/core/frontend/backend-changes-handoff.md）。
+scan-ocr = [
+  "onnxruntime==1.32.0",
+  "rapidocr==3.10.0",
+]
+# 阅读页 HTML 页的字体（2026-11-28，render/output/rpr_fit/reader_layout.py）：rpr_fit 排完把版面用到的字按书切成子集、
+# 转 woff2（思源宋体整份 24 MB；有的后备字体 .otf 浏览器装不上）。做成 extra：没装时不切，清单的 fonts 是空的、
+# 阅读页退回本机字体，译文 PDF 照常。后端工作区（Docker、CI、开发环境）装上；桌面安装包的依赖清单另由前端接。
+reader-fonts = [
+  "brotli==1.2.1",
+  "fonttools==4.68.0",
+]
+test = [
+  "pytest==9.0.3",
+  # 只用来在测试里检查产出的 docx；文档现在由 retainpdf2doc（Node）生成。
+  "python-docx==1.1.2",
+]
+
+[project.scripts]
+retainpdf-pipeline = "retainpdf_pipeline.entrypoints.console:main"
+
+[tool.uv.sources]
+retainpdf-base = { workspace = true }
+retainpdf-math = { workspace = true }
+retainpdf-translation = { workspace = true }
+retainpdf-translation-classic = { workspace = true }
+retainpdf-translation-agent = { workspace = true }
+retainpdf-table-agent = { workspace = true }
+retainpdf-toc-agent = { workspace = true }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+  "retainpdf_pipeline*",
+]
+namespaces = true
+
+[tool.setuptools.package-data]
+"retainpdf_pipeline" = ["*.json", "*.md"]
+"retainpdf_pipeline.ocr.document_schema" = ["*.json"]
+# 导出水印（devtools/build_watermark_stamp.py 生成）：PDF 盖矢量那份，Word 放透明底位图
+"retainpdf_pipeline.render.output.watermark" = ["*.pdf", "*.png"]

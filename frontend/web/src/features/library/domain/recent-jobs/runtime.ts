@@ -1,0 +1,183 @@
+import { createRecentJobActions } from "./actions.js";
+import type { RecentJobsPageFetcher } from "./pagination.js";
+import type { RecentJobsReactViewPort } from "../types.js";
+import {
+  createActiveLibraryRefreshLoop,
+} from "./active-refresh.js";
+import { createRecentJobsLoader, type LibraryBooksResourcePort } from "./loader.js";
+import { createRecentJobsRuntimePatches } from "./runtime-patches.js";
+import {
+  createRecentJobsNavigationPort,
+  type NavigationJobRuntimePort,
+  type NavigationReaderPort,
+  type RecentJobsNavigationPort,
+} from "./navigation-port.js";
+import { createRecentJobsStoreRenderer } from "./store-renderer.js";
+import type { HomeStatePort } from "@/platform/contracts/home-view-contract.js";
+import type {
+  ActiveRefreshLoopPort,
+  RecentJobActionsPort,
+  RecentJobsCommitViewPort,
+  RecentJobsInvocationSummary,
+  RecentJobsRenderListOptions,
+} from "./commit.js";
+import type {
+  CreateRecentJobsLoaderOptions,
+  LoadRecentJobsOptions,
+  RecentJobsLoader,
+} from "./loader.js";
+import type { LibraryJobItem, StageAdapterPort } from "./runtime-item.js";
+import type { RecentJobsRuntimePatches } from "./runtime-patches.js";
+import type { RecentJobsStatePort } from "./state.js";
+
+export interface RecentJobsRefreshSchedulerRef {
+  getQuery?: () => string;
+  scheduleAutoLoadIfNeeded?: () => void;
+}
+
+/** 运行时经视图端口发的几个瞬态信号（实现见 ../recent-jobs-react-port.ts）。都是必需的。 */
+export type RecentJobsRuntimeViewPort = Pick<
+  RecentJobsReactViewPort,
+  "renderList" | "renderEmpty" | "renderError" | "renderLoading" | "setLoadMoreLoading"
+>;
+
+export interface CreateRecentJobsRuntimeOptions {
+  fetchJobList?: RecentJobsPageFetcher;
+  fetchJobPayload?: (
+    jobId: string,
+    options?: { apiPrefix?: string } | string,
+  ) => Promise<LibraryJobItem | Record<string, unknown> | null | undefined>;
+  deleteJobById?: (apiPrefix: string, jobId: string) => Promise<unknown>;
+  apiPrefix: string;
+  currentJobId?: () => string;
+  /** 详情弹窗是否正持有当前 job 的展示权（见 active-refresh 的说明）。 */
+  detailOwnsCurrentJob?: () => boolean;
+  jobRuntimePort?: NavigationJobRuntimePort;
+  activeJobRecoveryPort?: { readActiveJobId?: () => string };
+  navigationPort?: RecentJobsNavigationPort;
+  readerPort?: NavigationReaderPort;
+  homeStatePort: Pick<HomeStatePort, "setRecentJobsLoadingState">;
+  recentJobsStatePort: RecentJobsStatePort;
+  libraryBooksResource?: LibraryBooksResourcePort;
+  refreshSchedulerRef?: () => RecentJobsRefreshSchedulerRef | null | undefined;
+  stageAdapterPort?: StageAdapterPort;
+  viewPort: RecentJobsRuntimeViewPort;
+}
+
+export interface RenderCurrentRecentJobsOptions {
+  reset?: boolean;
+  invocationSummary?: RecentJobsInvocationSummary;
+}
+
+export interface RecentJobsRuntime {
+  activeRefreshLoop: ActiveRefreshLoopPort | null;
+  loadRecentJobs: (options?: LoadRecentJobsOptions) => Promise<void> | undefined;
+  recentJobActions: RecentJobActionsPort;
+  recentJobsLoader: RecentJobsLoader | null;
+  renderCurrentRecentJobs: (options?: RenderCurrentRecentJobsOptions) => void;
+  storeRenderer: ReturnType<typeof createRecentJobsStoreRenderer> | null;
+  runtimePatches: RecentJobsRuntimePatches;
+}
+
+export function createRecentJobsRuntime({
+  fetchJobList,
+  fetchJobPayload,
+  deleteJobById,
+  apiPrefix,
+  currentJobId = () => "",
+  // 详情弹窗是否正持有当前 job 的展示权（见 active-refresh 的说明）。
+  detailOwnsCurrentJob,
+  jobRuntimePort,
+  activeJobRecoveryPort,
+  navigationPort,
+  readerPort,
+  homeStatePort,
+  recentJobsStatePort,
+  libraryBooksResource,
+  refreshSchedulerRef,
+  stageAdapterPort,
+  viewPort,
+}: CreateRecentJobsRuntimeOptions): RecentJobsRuntime {
+  let recentJobsLoader: RecentJobsLoader | null = null;
+  let activeRefreshLoop: ActiveRefreshLoopPort | null = null;
+
+  function refreshScheduler() {
+    return refreshSchedulerRef?.();
+  }
+
+  function renderCurrentRecentJobs(_options: RenderCurrentRecentJobsOptions = {}) {
+    // 列表本身由 React 订阅 recentJobsStatePort；viewPort 只要 hasMore（「加载更多」按钮）。
+    const { hasMore } = recentJobsStatePort.getSnapshot();
+    viewPort.renderList({ hasMore });
+  }
+
+  let storeRenderer: ReturnType<typeof createRecentJobsStoreRenderer> | null = null;
+  const runtimePatches = createRecentJobsRuntimePatches({
+    scheduleActiveRefresh: (options) => activeRefreshLoop?.schedule(options),
+    stageAdapterPort,
+    statePort: recentJobsStatePort,
+  });
+
+  activeRefreshLoop = createActiveLibraryRefreshLoop({
+    getItems: () => recentJobsStatePort.getSnapshot().items,
+    currentJobId,
+    fetchJobPayload,
+    apiPrefix,
+    updateFromRuntime: runtimePatches.update,
+    loadRecentJobs,
+    isRecentJobsLoading: () => recentJobsLoader?.isLoading?.() || false,
+    ...(detailOwnsCurrentJob ? { detailOwnsCurrentJob } : {}),
+  });
+
+  const recentJobNavigationPort = navigationPort || createRecentJobsNavigationPort({
+    currentJobId,
+    jobRuntimePort,
+    readerPort,
+  });
+
+  const recentJobActions = createRecentJobActions({
+    apiPrefix,
+    deleteJobById,
+    activeJobRecoveryPort,
+    navigationPort: recentJobNavigationPort,
+    renderCurrentRecentJobs,
+    renderRecentJobsEmpty: viewPort.renderEmpty,
+    renderRecentJobsError: viewPort.renderError,
+    statePort: recentJobsStatePort,
+  });
+
+  storeRenderer = createRecentJobsStoreRenderer({
+    recentJobsStatePort,
+    renderRecentJobsList: viewPort.renderList,
+    actions: recentJobActions,
+    renderActions: ["prependItem", "replaceItem", "removeJobFamily", "setOffset"],
+  });
+
+  function loadRecentJobs(options?: LoadRecentJobsOptions) {
+    return recentJobsLoader?.load(options);
+  }
+
+  recentJobsLoader = createRecentJobsLoader({
+    fetchJobList,
+    apiPrefix,
+    getQuery: () => refreshScheduler()?.getQuery?.() || "",
+    recentJobActions,
+    runtimePatches,
+    activeRefreshLoop: () => activeRefreshLoop,
+    scheduleAutoLoadIfNeeded: () => refreshScheduler()?.scheduleAutoLoadIfNeeded?.(),
+    homeStatePort,
+    recentJobsStatePort,
+    libraryBooksResource,
+    viewPort,
+  });
+
+  return {
+    activeRefreshLoop,
+    loadRecentJobs,
+    recentJobActions,
+    recentJobsLoader,
+    renderCurrentRecentJobs,
+    storeRenderer,
+    runtimePatches,
+  };
+}

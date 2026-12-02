@@ -1,0 +1,138 @@
+/* 对照后面、底栏右边的工具（ReaderBarTools.tsx，2026-11-28 起三行壳层）：
+ * 书页区右缘竖条（.is-side）：提问、Markdown，样子在 side-rail.css（11-28 以前是顶栏右边的 .is-top 胶囊）；
+ * 「对照」后面（.is-compare）：对比版本的 ▾；
+ * 底栏（.is-bottom）：画笔 ▾（钢笔右下角笔色小点）、文字高亮（荧光笔）、截图。
+ * 两条栏只有图标，一个尺寸一种线宽（bar-icon.ts），名字在悬停里（2026-11-28）。
+ * 弹出的东西：对照后面往下弹，底栏往上弹。黑白灰纸墨，不加彩色（画笔的小圆点是笔本身的颜色）。
+ * 文件名沿用 toolball.css（入口 CSS 按文件名引；以前是右下角悬浮小球、后来的底栏浮条工具）。 */
+
+.reader-bar-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* 「对照」后面的 ▾（对比版本）：在页签胶囊里，窄、和页签一样高。 */
+.reader-bar-tools.is-compare {
+  display: inline-flex;
+}
+
+.reader-bar-tools.is-compare .reader-bar-tool-compare {
+  min-width: 20px;
+  min-height: 30px;
+  height: 30px;
+  margin-left: -2px;
+  padding: 0 4px;
+  border-radius: var(--reader-tab-radius, var(--shape-radius-control, 999px));
+  color: var(--muted);
+}
+
+.reader-bar-tools.is-compare .reader-bar-tools-popup {
+  top: calc(100% + 12px);
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* 画笔：钢笔图标右下角一个当前笔色的小点（描一圈纸色，压在线条上也分得清）。 */
+.reader-ink-mark {
+  position: relative;
+  display: inline-flex;
+}
+
+.reader-ink-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ui-radius-pill, 999px);
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+.reader-bar-tool-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.reader-bar-tool,
+.reader-bar-tool-caret,
+.reader-bar-tools .reader-panel-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 32px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 9px;
+  border: 0;
+  /* 和顶栏别的按钮同一种圆角（chrome.css 的「顶栏按钮一套」）；底栏里的照底栏按钮（下面）。 */
+  border-radius: var(--reader-chrome-radius, var(--ui-radius-md, 8px));
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: color-mix(in srgb, var(--ink) 78%, var(--muted));
+  font: inherit;
+  font-size: var(--ui-text-sm, 12px);
+  font-weight: 600;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+/* 底栏：轻图标 + 短字，和底栏左边的书签、收藏一套（hud.css 的「底栏按钮一套」：高 26、图标 14、字 12 500、灰字）。 */
+.reader-bar-tools.is-bottom .reader-bar-tool,
+.reader-bar-tools.is-bottom .reader-bar-tool-caret {
+  min-width: 26px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border-radius: var(--reader-hud-key-radius, var(--ui-radius-md, 8px));
+}
+
+/* ▾ 紧贴在主按钮右边，窄一点。 */
+.reader-bar-tool-group[data-has-dropdown="true"] .reader-bar-tool {
+  padding-right: 4px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.reader-bar-tool-caret {
+  min-width: 18px;
+  padding: 0 3px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  color: var(--muted);
+}
+
+.reader-bar-tool:hover,
+.reader-bar-tool-caret:hover,
+.reader-bar-tools .reader-panel-toggle:hover:not([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  box-shadow: none;
+}
+
+.reader-bar-tool[aria-pressed="true"],
+.reader-bar-tool-caret[aria-expanded="true"],
+.reader-bar-tools .reader-panel-toggle[aria-pressed="true"],
+.reader-bar-tools .reader-panel-toggle[aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+}
+
+/* 弹出的东西（对比版本的列表、画笔的笔型颜色）：对照后面往下、底栏往上，右边对齐。 */
+.reader-bar-tools-popup {
+  position: absolute;
+  right: 0;
+  z-index: calc(var(--z-hud, 36) + 4);
+}
+
+/* 弹出来的东西自己带框（画笔那一排、对比版本的卡），外面不再套一层。 */
+.reader-bar-tools.is-bottom .reader-bar-tools-popup {
+  bottom: calc(100% + 8px);
+}
+
+.reader-bar-tools-popup .reader-version-compare-menu {
+  position: static;
+}

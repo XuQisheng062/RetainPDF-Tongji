@@ -1,0 +1,110 @@
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  /* apple-design skill:减弱动效不等于零动效——用户开了"减弱动态效果"时,
+     整站过渡/动画统一收到几乎瞬时,不做逐组件适配(此前项目里完全没有这条,
+     是真实缺口)。 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  html {
+    color-scheme: light;
+    overflow-x: hidden;
+  }
+
+  /* 深色皮肤：系统控件（滚动条、表单）跟深色方案 */
+  html.theme-dark,
+  html[data-theme-group="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    /* 实底交给 html + ambient-surface；body 透明以免盖住纹理 */
+    background: transparent;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    font-family: var(--shape-heading-font, var(--font-display));
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  input,
+  select,
+  button,
+  .button-link {
+    font: inherit;
+  }
+
+  /* 小细节（主题第二轮，变量登记在 @retainpdf/ui 的 shape-tokens/details.ts）。
+     约定：变量没设时一律写 revert-layer 兜底，样式回到「没有这条规则」的结果（浏览器默认，或页面层自己的写法）。
+     不能写成 var(--x)：未定义时属性在计算期失效，会变成 unset，::selection 的背景会变透明、选中看不见。 */
+  ::selection {
+    background: var(--selection-bg, revert-layer);
+    color: var(--selection-fg, revert-layer);
+  }
+
+  /* scrollbar-color 要么 auto，要么两个颜色；只设了一半时整条失效，回到系统默认。
+     scrollbar-width 不继承，所以挂在 *；页面层里写了 scrollbar-width 的地方（隐藏滚动条）照旧优先。 */
+  html {
+    scrollbar-color: var(--scrollbar-thumb, auto) var(--scrollbar-track, transparent);
+  }
+
+  * {
+    scrollbar-width: var(--scrollbar-width, revert-layer);
+  }
+
+  /* 只改没有自己写 outline 的控件的系统聚焦环；各处自己写的 :focus-visible 在页面层，优先级更高，不受影响。 */
+  :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-width: var(--focus-ring-width, revert-layer);
+    outline-color: var(--focus-ring-color, revert-layer);
+    outline-style: var(--focus-ring-style, revert-layer);
+  }
+
+  :where(input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--check-color, revert-layer);
+  }
+
+  /* 光标：只管没有自己写 cursor 的元素（页面层里各处的 cursor: pointer 要改成 var(--cursor-pointer, pointer) 才跟着变）。 */
+  body {
+    cursor: var(--cursor-default, revert-layer);
+  }
+
+  :where(a[href], summary, select, label[for], [role="button"], [role="tab"], [role="menuitem"]):not(:disabled, [aria-disabled="true"]) {
+    cursor: var(--cursor-pointer, revert-layer);
+  }
+}
+
+
+/* 跨页无障碍：屏幕阅读器专用（home/reader/dialog 共用 className="sr-only"） */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

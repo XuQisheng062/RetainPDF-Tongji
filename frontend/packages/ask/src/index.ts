@@ -1,0 +1,26 @@
+// @retainpdf/ask 的主出口：只有类型和不带 React 的小函数，宿主随便引不会拉进窗口那一大块。
+// - 窗口：`@retainpdf/ask/window`（React，单独一块，宿主懒加载）。
+// - ACP WebSocket 连接：`@retainpdf/ask/acp`（宿主拼好地址交给它）。
+// 说明见 ../README.md。
+
+export type {
+  AskAgent,
+  AskAnswerAction,
+  AskAttachTool,
+  AskAgentCapabilities,
+  AskConfigChoice,
+  AskConfigOption,
+  AskContext,
+  AskContextOffer,
+  AskHandlers,
+  AskMemoryNotice,
+  AskMessage,
+  AskMessageContext,
+  AskPort,
+  AskPromptResult,
+  AskQuote,
+  AskSession,
+  AskTurnRecord,
+} from "./contract.js";
+// 回答里的出处 [[段号#句号]]（2026-11-30）：宿主给 AskWindow 的 citations 用这两个类型。
+export type { AskCitation, AskCitations } from "./window/answer-citations.js";

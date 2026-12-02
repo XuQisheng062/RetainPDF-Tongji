@@ -1,0 +1,51 @@
+/* Panel（src/primitives/panel.tsx）。
+ *
+ * @owns ui-panel
+ */
+
+.ui-panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: var(--panel-border-width, var(--shape-edge-width, 1px)) solid var(--panel-border-color, var(--shape-edge-color, var(--line)));
+  border-radius: var(--panel-surface-radius, var(--shape-radius-surface, var(--ui-radius-lg)));
+  background: var(--paper);
+  box-shadow: var(--panel-shadow, var(--shape-shadow-md, none));
+}
+
+.ui-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ui-panel-heading {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ui-panel-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--ui-text-base);
+  font-weight: 650;
+}
+
+.ui-panel-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--ui-text-sm);
+  line-height: 1.5;
+}
+
+.ui-panel-actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}

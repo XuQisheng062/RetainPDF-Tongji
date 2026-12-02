@@ -1,0 +1,22 @@
+/* 文字高亮（HighlightLayer.tsx、hooks/use-reader-highlights.ts，2026-12-02）：
+ * 选字浮条上的「高亮」把选区按行画成半透明色带；只画不接鼠标，选字、复制、提问照常。
+ * 在文字层上面、选区和画笔下面：.reader-selection-paint 是 4，画笔是 6，高亮取 3。 */
+
+.reader-highlight-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.reader-highlight-rect {
+  opacity: 0.3;
+  mix-blend-mode: multiply;
+}
+
+/* 深色文档（书页黑底白字）：乘上去看不见，换成滤色，稍微亮一点。 */
+:root[data-reader-doc="dark"] .reader-highlight-rect {
+  opacity: 0.38;
+  mix-blend-mode: screen;
+}
