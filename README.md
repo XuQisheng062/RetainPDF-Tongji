@@ -1,99 +1,43 @@
-# RetainPDF：PDF 保留排版翻译工具
+# RetainPDF（同济 AGI 版）
 
-<p align="center">
-  <a href="README.md">中文</a> · <a href="README.en.md">English</a> · <a href="README.vi.md">Tiếng Việt</a>
-</p>
+本仓库是 [RetainPDF](https://github.com/wxyhgk/retain-pdf) 的个人修改版：用同济 AGI 的 OpenAI Responses 接口翻译 PDF 论文，并在阅读页和图书馆做了一些改进。
 
-<p align="center">
-  <img src="resources/brand/readme-gallery/overview.svg" alt="RetainPDF 功能全景：扫描件翻译、多栏版式保留、行内公式保留、跨栏跨页续接、双语对照阅读、Agent 全书翻译、自定义术语表、译文可编辑、出版社级翻译、一键重排、译文版本对比、PDF 与 Markdown 对照、全平台支持、开源自部署" width="1000" />
-</p>
+> 非官方仓库，上游功能和文档以 [wxyhgk/retain-pdf](https://github.com/wxyhgk/retain-pdf) 为准。
 
-核心能力对比：
+## 用自己的同济 API
 
-| 项目 | 扫描型 PDF | 复杂行内公式 | 代码不误翻 | 表格控制 | 自定义翻译策略 | 排版保留 | PDF 压缩优化 | API 自动化 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PDFMathTranslate | ❌ | ❌ | ❌ | 弱 | 弱 | 一般 | 一般 | ✅ |
-| PolyglotPDF | ❌ | ❌ | ❌ | 弱 | 弱 | 一般 | 一般 | ✅ |
-| Doc2X | ✅ | ✅ | ❌ | 中 | 弱 | 强 | 弱 | ❌ 不开放 |
-| RetainPDF | ✅ | ✅ 强保留 | ✅ | ✅ 可开关 | ✅ 可按规则配置 | 强 | ✅ 持续优化 | ✅ |
+仓库不包含任何 API Key。打开软件后，在「设置 → 翻译 → 自定义接口」填自己的：
 
-## 产品界面
+- Base URL：`https://agi.tongji.edu.cn/v1`
+- 模型：`DeepSeek-V4.1-Flash`
+- 协议：`openai_responses`
+- API Key：你自己的 key
 
-### 图书馆
+如果开着系统代理时提示 403「当前网络环境不支持」，让 `agi.tongji.edu.cn` 直连（`NO_PROXY`）再试。
 
-在一个书架中管理论文、图书和扫描文档，集中查看翻译状态、合集与收藏。
+## 相对上游的改动
 
-<p align="center">
-  <img src="resources/brand/readme-gallery/product/library.png" alt="RetainPDF 图书馆主页" width="1000" />
-</p>
+- 阅读页：选中文字高亮（原文、译文、图注、引用都能高亮）、高亮模式、四色切换、全局 `Ctrl+Z` / `Ctrl+Y` 撤销重做、评注（米黄色高亮 + 页边标记）。
+- 取消阅读页的「提问」扩展。
+- 图书馆：可以隐藏合集（只影响「全部书库」）；排序新增「翻译完成」和「首字母」。
+- 使用说明同步更新，见 [frontend/web/guide](frontend/web/guide/README.md)。
 
-### 原文与译文对照阅读
-
-原 PDF 与译文 PDF 同页并排展示，便于核对公式、图表、引用和版面位置。
-
-<p align="center">
-  <img src="resources/brand/readme-gallery/product/side-by-side-reader.png" alt="RetainPDF 原文与译文对照阅读" width="1000" />
-</p>
-
-### Markdown 阅读
-
-PDF 与 Markdown 同屏阅读，保留公式和图片。
-
-<p align="center">
-  <img src="resources/brand/readme-gallery/product/markdown-reader.png" alt="RetainPDF Markdown 阅读" width="1000" />
-</p>
-
-## 翻译效果
-
-SCI 论文、图片型 / 扫描版 PDF 与图书教材的原文—译文对照样例：
-
-<p align="center">
-  <img src="resources/brand/readme-gallery/translation-examples.webp" alt="RetainPDF SCI 论文、扫描 PDF 与图书教材翻译效果合集" width="1000" />
-</p>
-
-<p align="center"><sub>第一行：SCI 论文 · 第二行：扫描与公式密集文档 · 第三行：图书教材</sub></p>
-
-## 快速开始
-
-### 桌面端
-
-从 [GitHub Releases](https://github.com/wxyhgk/retain-pdf/releases/latest) 下载对应版本：
-
-- Windows：`Setup.exe`（提示「Windows 已保护你的电脑」时点「更多信息」→「仍要运行」）
-- macOS：`.dmg`（Apple 芯片，已签名公证）
-- Linux：`.deb`（`sudo apt install ./RetainPDF-Linux-<版本>.deb`）
-
-第一次打开会弹出接口设置，填好 OCR 和翻译的 Key 就能开始，一步步怎么做见 [使用说明书](frontend/web/guide/README.md)。
-
-### Docker 部署
+## 开发和构建
 
 ```bash
-git clone https://github.com/wxyhgk/retain-pdf.git
-cd retain-pdf/ops/deployment/docker/delivery
-docker compose up -d
+git clone https://github.com/XuQisheng062/RetainPDF-Tongji-API.git
+cd RetainPDF-Tongji-API
 ```
 
-启动后访问 <http://127.0.0.1:40001>。更新服务：
+环境、目录和构建步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)、[项目文档](docs/README.md)；桌面包见 [frontend/desktop](frontend/desktop)。
 
-```bash
-docker compose pull
-docker compose up -d
-```
+## 数据与密钥
 
-更多配置见 [Docker 部署说明](ops/deployment/docker/delivery/README.md)。
+仓库不包含 API Key、论文 PDF、书库数据库和任务产物。运行时的配置和数据在本机：
 
-## 交流
-
-QQ 交流群：`1101779791`
-
-<p align="center">
-  <img src="resources/brand/QQ_Group.JPG" alt="RetainPDF QQ 交流群二维码" width="280" />
-</p>
-
-## 开发
-
-参阅 [贡献指南](CONTRIBUTING.md)、[项目文档](docs/README.md)和[后端说明](backend/README.md)。
+- `~/.retainpdf/`：翻译接口配置和凭据
+- `%APPDATA%\retain-pdf-desktop\`：桌面版用户数据和书库
 
 ## License
 
-This project is distributed under the MIT License. See [LICENSE](LICENSE) for the full text.
+MIT，见 [LICENSE](LICENSE)。上游作者见 git 历史。
