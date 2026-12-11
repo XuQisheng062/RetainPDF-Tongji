@@ -4,6 +4,10 @@
 
 > 非官方仓库，上游功能和文档以 [wxyhgk/retain-pdf](https://github.com/wxyhgk/retain-pdf) 为准。
 
+<p align="center">
+  <img src="resources/brand/readme-gallery/overview.svg" alt="RetainPDF 功能全景：扫描件翻译、多栏版式保留、行内公式保留、跨栏跨页续接、双语对照阅读、Agent 全书翻译、自定义术语表、译文可编辑、出版社级翻译、一键重排、译文版本对比、PDF 与 Markdown 对照、全平台支持、开源自部署" width="1000" />
+</p>
+
 ## 用自己的同济 API
 
 仓库不包含任何 API Key。打开软件后，在「设置 → 翻译 → 自定义接口」填自己的：
@@ -21,6 +25,32 @@
 - 取消阅读页的「提问」扩展。
 - 图书馆：可以隐藏合集（只影响「全部书库」）；排序新增「翻译完成」和「首字母」。
 - 使用说明同步更新，见 [frontend/web/guide](frontend/web/guide/README.md)。
+
+## 产品界面
+
+### 图书馆
+
+在一个书架中管理论文、图书和扫描文档，集中查看翻译状态、合集与收藏。
+
+<p align="center">
+  <img src="resources/brand/readme-gallery/product/library.png" alt="RetainPDF 图书馆主页" width="1000" />
+</p>
+
+### 原文与译文对照阅读
+
+原 PDF 与译文 PDF 同页并排展示，便于核对公式、图表、引用和版面位置。
+
+<p align="center">
+  <img src="resources/brand/readme-gallery/product/side-by-side-reader.png" alt="RetainPDF 原文与译文对照阅读" width="1000" />
+</p>
+
+### Markdown 阅读
+
+PDF 与 Markdown 同屏阅读，保留公式和图片。
+
+<p align="center">
+  <img src="resources/brand/readme-gallery/product/markdown-reader.png" alt="RetainPDF Markdown 阅读" width="1000" />
+</p>
 
 ## 开发和构建
 
