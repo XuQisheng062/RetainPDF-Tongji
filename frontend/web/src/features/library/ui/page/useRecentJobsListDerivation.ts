@@ -26,20 +26,24 @@ type RecentJobsListDerivationOptions = {
 export function useRecentJobsListDerivation({
   items, statusFilter, sortMode, hiddenDocumentIds = null,
 }: RecentJobsListDerivationOptions) {
+  // 隐藏合集里的书先剔掉：状态计数和列表都只看剩下的，筛选按钮上的数字才和列表对得上。
+  const visibleUniverse = useMemo(
+    () => items.filter((item) => !isDocumentIdHidden(item?.document_id, hiddenDocumentIds)),
+    [items, hiddenDocumentIds],
+  );
+
   // 各状态计数(供筛选面板显示,基于已加载项)。
-  const statusCounts = useMemo(() => countLibraryStatusFilters(items, {
+  const statusCounts = useMemo(() => countLibraryStatusFilters(visibleUniverse, {
     isLibraryOnly: isLibraryOnlyItem,
     isActive: isRecentJobActive,
-  }), [items]);
+  }), [visibleUniverse]);
 
   const visibleItems = useMemo(() => {
-    const filtered = items.filter((item) => {
-      if (isDocumentIdHidden(item?.document_id, hiddenDocumentIds)) return false;
-      return statusFilter === "all"
-        || matchesLibraryFilter(item, statusFilter, { isLibraryOnly: isLibraryOnlyItem, isActive: isRecentJobActive });
-    });
+    const filtered = statusFilter === "all"
+      ? visibleUniverse
+      : visibleUniverse.filter((item) => matchesLibraryFilter(item, statusFilter, { isLibraryOnly: isLibraryOnlyItem, isActive: isRecentJobActive }));
     return sortItems(filtered, sortMode);
-  }, [items, statusFilter, sortMode, hiddenDocumentIds]);
+  }, [visibleUniverse, statusFilter, sortMode]);
 
   return { statusCounts, visibleItems };
 }
