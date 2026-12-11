@@ -55,8 +55,8 @@ PDF 与 Markdown 同屏阅读，保留公式和图片。
 ## 开发和构建
 
 ```bash
-git clone https://github.com/XuQisheng062/RetainPDF-Tongji-API.git
-cd RetainPDF-Tongji-API
+git clone https://github.com/XuQisheng062/RetainPDF-Tongji.git
+cd RetainPDF-Tongji
 ```
 
 环境、目录和构建步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)、[项目文档](docs/README.md)；桌面包见 [frontend/desktop](frontend/desktop)。
