@@ -69,6 +69,8 @@ export type ReaderPageSelectionSnapshot = {
   pane: "source" | "translated" | "compare";
   layer: Element;
   rects: HighlightRect[];
+  /** 选区第一行在屏幕上的位置（评注输入框贴着它弹）。 */
+  anchor: { left: number; top: number; right: number; bottom: number };
 };
 
 /** 现在书页上选着的一段字，连同它在当前页上的行框（比例坐标）。没选着、选的不是书页上的字是 null。 */
@@ -89,12 +91,16 @@ export function readPageSelectionSnapshot(selection: Selection | null = globalTh
   if (!rects.length) return null;
   const slotPane = slot.getAttribute(READER_PANE_ATTR);
   const compare = Boolean(slot.closest("[data-reader-compare-version='true']"));
+  const first = bands[0];
   return {
     text: picked.text,
     page: picked.page,
     pane: slotPane === "translated" ? "translated" : compare ? "compare" : "source",
     layer: picked.layer,
     rects,
+    anchor: first
+      ? { left: first.left, top: first.top, right: first.right, bottom: first.bottom }
+      : { left: page.left, top: page.top, right: page.left, bottom: page.top },
   };
 }
 

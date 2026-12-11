@@ -33,14 +33,14 @@ RetainPDF 的独立 react-pdf 阅读器包。组件、hooks、PDF 加载、阅�
 
 ## 扩展和贡献表（`src/extensions/`）
 
-功能也可以写成**扩展**（2026-11-27 起，提问是第一个；方案见 `docs/ops/planning/reader-redesign/20261127-阅读页贡献表.md`）：
+功能也可以写成**扩展**（2026-11-27 起，方案见 `docs/ops/planning/reader-redesign/20261127-阅读页贡献表.md`）：
 一个组件，挂在阅读页根节点里浮层的位置，画出来的就是它的浮层；用 `useReaderApi()` 读阅读页（书、块、目录、页数、跳页），
 用 `useReaderContribution()` 往贡献表登记：右键菜单项（`menuItems`）和菜单里的一块（`menuSection`）、每页一层（`pageLayer`）、
 文字层标记（`textMarks`）、小球里的按钮（`toolbarItems`）、对照左栏换成的那一份（`comparedDocument`）、占着指针（`takesPointer`）、
 快捷键说明（`shortcuts`）；右边停靠的面板写在扩展定义上（`panels`）。
 加一个扩展：写组件，在 `extensions/builtin.ts` 的列表里加一行。一个扩展出错只丢掉它自己。
 
-现在的内置扩展（按顺序）：画笔、文字高亮、Markdown、对比版本、交叉引用（`extensions/builtin/`）、提问（`ask/ReaderAskExtension.tsx`）。
+现在的内置扩展（按顺序）：画笔、文字高亮、Markdown、对比版本、交叉引用（`extensions/builtin/`）。
 
 
 ## 宿主契约

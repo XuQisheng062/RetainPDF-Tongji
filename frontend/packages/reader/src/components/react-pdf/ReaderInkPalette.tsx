@@ -1,8 +1,8 @@
 // 画笔的工具条：右键书页弹出的菜单里那一排（ReaderInkMenuSection，菜单本身是 ReaderPageMenu），和画笔模式下左下角常驻的一条（换笔、换色、撤销、退出）。
 // 两处是同一排按钮（InkTools），只用图标，名字在悬停里。
-// 快捷键：P 进入 / 退出画笔，Esc 退出，画笔模式下 ⌘Z / Ctrl+Z 撤销（光标在输入框里时都不接）。
+// 快捷键：P 进入 / 退出画笔，Esc 退出；⌘Z / Ctrl+Z 由阅读页的全局撤销处理（光标在输入框里时都不接）。
 import { useEffect, useRef, type ReactElement } from "react";
-import { Eraser, Highlighter, PenLine, Trash2, Undo2, X } from "lucide-react";
+import { Eraser, Highlighter, PenLine, Redo2, Trash2, Undo2, X } from "lucide-react";
 import { Button } from "@retainpdf/ui";
 
 import { INK_COLORS, type InkTool, type ReaderInk } from "../../hooks/use-reader-ink.js";
@@ -58,8 +58,11 @@ function InkTools({ ink, page = 0, onPick }: { ink: ReaderInk; page?: number; on
         </Button>
       ))}
       <span className="reader-ink-sep" aria-hidden />
-      <Button className="reader-ink-tool" aria-label="撤销" title="撤销（⌘Z）" onClick={ink.undo}>
+      <Button className="reader-ink-tool" aria-label="撤销" title="撤销（⌘Z / Ctrl+Z）" onClick={ink.undo}>
         <Undo2 size={17} strokeWidth={2} aria-hidden />
+      </Button>
+      <Button className="reader-ink-tool" aria-label="重做" title="重做（⌘Y / Ctrl+Y）" onClick={ink.redo}>
+        <Redo2 size={17} strokeWidth={2} aria-hidden />
       </Button>
       {page > 0 ? (
         <Button
@@ -101,7 +104,7 @@ export function ReaderInkMenuSection({ ink, page, onPick }: { ink: ReaderInk; pa
   );
 }
 
-/** P 进入 / 退出画笔，Esc 退出，画笔模式下 ⌘Z / Ctrl+Z 撤销。 */
+/** P 进入 / 退出画笔，Esc 退出。⌘Z / Ctrl+Z 由阅读页的全局撤销处理（笔画和高亮都算）。 */
 export function useInkShortcuts(ink: ReaderInk): void {
   const ref = useRef(ink);
   ref.current = ink;
@@ -115,9 +118,6 @@ export function useInkShortcuts(ink: ReaderInk): void {
         current.setTool(current.tool ? null : "pen");
       } else if (event.key === "Escape" && current.tool) {
         current.setTool(null);
-      } else if (current.tool && (event.metaKey || event.ctrlKey) && !event.shiftKey && (event.key === "z" || event.key === "Z")) {
-        event.preventDefault();
-        current.undo();
       }
     };
     window.addEventListener("keydown", onKey);

@@ -8,6 +8,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { rememberReaderColorTool } from "../shared/state/reader-color-cycle.js";
+import { clearReaderUndo, pushReaderUndo, redoLastReaderAction, undoLastReaderAction } from "../shared/state/reader-undo.js";
+
 export type InkTool = "pen" | "highlighter" | "eraser";
 
 /** 笔迹画在哪一栏：原文、译文，或「对比版本」时左栏放的另一份译文。 */
@@ -93,23 +96,31 @@ export type ReaderInk = {
   add: (stroke: Omit<InkStroke, "id">) => void;
   erase: (ids: readonly string[]) => void;
   undo: () => void;
+  redo: () => void;
   /** 清掉这一页的笔迹（几栏都清）。 */
   clearPage: (page: number) => void;
 };
 
 export function useReaderInk(scope: string): ReaderInk {
-  const [tool, setTool] = useState<InkTool | null>(null);
-  const [color, setColor] = useState(INK_COLORS[0].key);
+  const [tool, setToolState] = useState<InkTool | null>(null);
+  const [color, setColorState] = useState(INK_COLORS[0].key);
+  const setTool = useCallback((next: InkTool | null) => {
+    if (next) rememberReaderColorTool("ink");
+    setToolState(next);
+  }, []);
+  const setColor = useCallback((next: string) => {
+    rememberReaderColorTool("ink");
+    setColorState(next);
+  }, []);
   const [strokes, setStrokes] = useState<InkStroke[]>(() => load(scope));
   const current = useRef(strokes);
-  // 撤销：每一步记下当时的整份笔迹（画、擦、清一页都能撤）。
-  const history = useRef<InkStroke[][]>([]);
 
   useEffect(() => {
     const loaded = load(scope);
     current.current = loaded;
     setStrokes(loaded);
-    history.current = [];
+    // 换书：上一本的撤销步不能再把状态写回来。
+    clearReaderUndo();
   }, [scope]);
 
   // 状态更新函数里不放副作用（StrictMode 会调两次）：按 ref 里的当前值算好再一次写进去。
@@ -122,12 +133,14 @@ export function useReaderInk(scope: string): ReaderInk {
     const before = current.current;
     const updated = next(before);
     if (updated === before) return;
-    history.current = [...history.current.slice(-49), before];
+    // 全局撤销/重做的栈：恢复成这一步之前/之后的整份笔迹（画、擦、清一页都能撤）。
+    pushReaderUndo("ink", () => commit(before), () => commit(updated));
     commit(updated);
   }, [commit]);
 
   const add = useCallback((stroke: Omit<InkStroke, "id">) => {
     if (stroke.points.length < 1) return;
+    rememberReaderColorTool("ink");
     change((list) => [...list, { ...stroke, id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` }]);
   }, [change]);
   const erase = useCallback((ids: readonly string[]) => {
@@ -138,12 +151,15 @@ export function useReaderInk(scope: string): ReaderInk {
     change((list) => (list.some((stroke) => stroke.page === page) ? list.filter((stroke) => stroke.page !== page) : list));
   }, [change]);
   const undo = useCallback(() => {
-    const previous = history.current.pop();
-    if (previous) commit(previous);
-  }, [commit]);
+    // 底栏画笔的撤销只撤画笔；全局 Ctrl+Z 才按时间顺序跨笔画和高亮。
+    undoLastReaderAction("ink");
+  }, []);
+  const redo = useCallback(() => {
+    redoLastReaderAction("ink");
+  }, []);
 
   return useMemo(
-    () => ({ tool, color, strokes, setTool, setColor, add, erase, undo, clearPage }),
-    [tool, color, strokes, add, erase, undo, clearPage],
+    () => ({ tool, color, strokes, setTool, setColor, add, erase, undo, redo, clearPage }),
+    [tool, color, strokes, setTool, setColor, add, erase, undo, redo, clearPage],
   );
 }

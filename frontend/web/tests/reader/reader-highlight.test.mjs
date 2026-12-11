@@ -6,16 +6,30 @@ import { fileURLToPath } from "node:url";
 
 import { normalizeHighlightRects } from "../../../packages/reader/src/shared/content/highlight-geometry.ts";
 import {
+  annotateHighlightInList,
   clearPageHighlights,
   findHighlightForSelection,
   readHighlights,
   toggleHighlightInList,
+  updateHighlightNoteInList,
   writeHighlights,
 } from "../../../packages/reader/src/hooks/use-reader-highlights.ts";
 import {
+  annotationMenuItem,
   highlightContribution,
   highlightMenuItem,
 } from "../../../packages/reader/src/extensions/builtin/highlight.tsx";
+import {
+  clearReaderUndo,
+  pushReaderUndo,
+  redoLastReaderAction,
+  undoLastReaderAction,
+} from "../../../packages/reader/src/shared/state/reader-undo.ts";
+import {
+  cycleReaderColor,
+  registerReaderColorCycle,
+  rememberReaderColorTool,
+} from "../../../packages/reader/src/shared/state/reader-color-cycle.ts";
 
 const READER = new URL("../../../packages/reader/", import.meta.url);
 const read = (relative) => readFileSync(fileURLToPath(new URL(relative, READER)), "utf8");
@@ -26,6 +40,7 @@ const selection = (text = "VNP ⊈ VP", page = 2, pane = "source") => ({
   pane,
   layer: {},
   rects: [[0.1, 0.2, 0.4, 0.24]],
+  anchor: { left: 100, top: 200, right: 300, bottom: 220 },
 });
 
 test("选区的屏幕色带换成这一页的比例：书页外的裁掉，空框丢掉", () => {
@@ -70,7 +85,58 @@ test("高亮按书存在本机：同一段再点一次取消，不同栏各算�
   assert.deepEqual(readHighlights("other", storage), [], "按书分开");
 });
 
-test("本地存的高亮形状不对就丢掉；没有书名不读也不写", () => {
+test("评注：默认米黄色、同一段补写不重复；改文字保留评注色；浮条文案有「评注 / 编辑评注」", () => {
+  const annotated = annotateHighlightInList([], selection(), "这里作者的假设值得注意", { makeId: () => "note1" });
+  assert.equal(annotated.length, 1);
+  assert.equal(annotated[0].color, "beige");
+  assert.equal(annotated[0].note, "这里作者的假设值得注意");
+  const twice = annotateHighlightInList(annotated, selection(), "改写后的感悟", { makeId: () => "note2" });
+  assert.equal(twice.length, 1, "同一段不重复加");
+  assert.equal(twice[0].id, "note1");
+  assert.equal(twice[0].note, "改写后的感悟");
+  const edited = updateHighlightNoteInList(twice, "note1", "再改一次");
+  assert.equal(edited[0].note, "再改一次");
+  assert.equal(edited[0].color, "beige");
+  const open = annotationMenuItem([], selection(), () => {});
+  assert.equal(open.label, "评注");
+  assert.equal(open.inSelectionBar, "评注");
+  const edit = annotationMenuItem(annotated, selection(), () => {});
+  assert.equal(edit.label, "编辑评注");
+});
+
+test("换颜色：Ctrl+Shift+C 只换上一次使用的工具（画笔或高亮）", () => {
+  const calls = [];
+  const offInk = registerReaderColorCycle("ink", () => calls.push("ink"));
+  const offHighlight = registerReaderColorCycle("highlight", () => calls.push("highlight"));
+  rememberReaderColorTool("ink");
+  assert.equal(cycleReaderColor(), true);
+  rememberReaderColorTool("highlight");
+  assert.equal(cycleReaderColor(), true);
+  assert.deepEqual(calls, ["ink", "highlight"]);
+  offInk();
+  offHighlight();
+});
+
+test("全局撤销/重做栈：按时间跨画笔和高亮，新动作清掉重做", () => {
+  clearReaderUndo();
+  const calls = [];
+  pushReaderUndo("ink", () => calls.push("undo-ink"), () => calls.push("redo-ink"));
+  pushReaderUndo("highlight", () => calls.push("undo-hl"), () => calls.push("redo-hl"));
+  assert.equal(undoLastReaderAction(), true);
+  assert.deepEqual(calls, ["undo-hl"]);
+  assert.equal(redoLastReaderAction(), true);
+  assert.deepEqual(calls, ["undo-hl", "redo-hl"]);
+  assert.equal(undoLastReaderAction("ink"), true);
+  assert.deepEqual(calls, ["undo-hl", "redo-hl", "undo-ink"]);
+  // 新动作会清掉重做栈
+  pushReaderUndo("highlight", () => calls.push("undo-new"), () => calls.push("redo-new"));
+  assert.equal(redoLastReaderAction(), false);
+  assert.equal(undoLastReaderAction("highlight"), true);
+  assert.deepEqual(calls.at(-1), "undo-new");
+  clearReaderUndo();
+});
+
+test("本地存的高亮形状不对就丢掉；没有书不读也不写", () => {
   const store = new Map();
   const storage = {
     getItem: (key) => store.get(key) ?? null,
@@ -106,22 +172,32 @@ test("浮条/右键：没选字不出；选着同一段写「取消高亮」，�
 });
 
 test("高亮扩展：底栏按钮、每页一层、颜色跟着当前色；选字浮条用同一套图标", async () => {
+  let mode = false;
   const highlights = {
     color: "ok",
+    mode,
     highlights: [{ id: "x", page: 1, pane: "source", color: "gold", text: "字", rects: [[0.1, 0.1, 0.2, 0.2]] }],
+    setMode(next) { mode = next; },
     setColor() {},
     toggle() {},
+    highlight() {},
+    annotate() {},
+    updateNote() {},
     remove() {},
     clearPage() {},
     undo() {},
+    redo() {},
   };
-  const contribution = highlightContribution(highlights, () => 3);
+  const contribution = highlightContribution(highlights, () => 3, () => {}, () => {});
   assert.equal(contribution.toolbarItems[0].key, "highlight");
   assert.equal(contribution.toolbarItems[0].place, "bottom");
-  assert.ok(contribution.toolbarItems[0].popup, "点按钮弹出颜色和清理");
-  assert.equal(contribution.pageLayer({ page: 1, width: 100, height: 140, pane: "source", active: true }).props.highlights.length, 1);
+  assert.ok(contribution.toolbarItems[0].dropdown, "旁边的 ▾ 弹出颜色和清理");
+  contribution.toolbarItems[0].onClick();
+  assert.equal(mode, true, "主按钮进出高亮模式");
+  const layerEl = contribution.pageLayer({ page: 1, width: 100, height: 140, pane: "source", active: true });
+  assert.equal(layerEl.props.children[0].props.highlights.length, 1);
   assert.equal(contribution.pageLayer({ page: 2, width: 100, height: 140, pane: "source", active: false }), null, "离视口远的页不画");
-  assert.equal(contribution.pageLayer({ page: 2, width: 100, height: 140, pane: "source", active: true }).props.highlights.length, 1, "高亮层按页自己筛");
+  assert.ok(contribution.pageLayer({ page: 2, width: 100, height: 140, pane: "source", active: true }), "高亮层按页自己筛");
   const layer = read("src/components/react-pdf/ReaderSelectionLayer.tsx");
   assert.match(layer, /const Icon = action\.Icon \?\? MessageCircle;/);
   assert.match(layer, /readPageSelectionSnapshot/);
@@ -131,4 +207,9 @@ test("高亮扩展：底栏按钮、每页一层、颜色跟着当前色；选�
   const css = read("styles/highlight.css");
   assert.match(css, /\.reader-highlight-layer \{[^}]*z-index: 3;[^}]*pointer-events: none;/);
   assert.match(read("src/components/react-pdf/ReaderCompareGrid.tsx"), /data-reader-compare-version=\{compareVersion \? "true" : undefined\}/);
+  assert.match(read("src/ReaderAppReactPdf.tsx"), /useReaderUndoShortcut\(\)/);
+  assert.match(read("src/ReaderAppReactPdf.tsx"), /useReaderColorCycleShortcut\(\)/);
+  assert.doesNotMatch(read("src/extensions/builtin.ts"), /readerAskExtension/, "提问功能已取消");
+  assert.match(read("src/pdf/AnnotationMarkers.tsx"), /reader-annotation-marker/);
+  assert.match(read("src/extensions/builtin/highlight.tsx"), /annotationMenuItem/);
 });

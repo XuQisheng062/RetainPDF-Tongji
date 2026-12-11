@@ -32,6 +32,7 @@ import { RecentJobsLibraryGrid } from "./RecentJobsLibraryGrid.jsx";
 import { RecentJobsLibraryBatchDialogs } from "./RecentJobsLibraryBatchDialogs.jsx";
 import { useRecentJobsListDerivation } from "./useRecentJobsListDerivation.js";
 import { useRecentJobsBatchSelection } from "./useRecentJobsBatchSelection.js";
+import { useLibraryHiddenCollections } from "./useLibraryHiddenCollections.js";
 import { VIEW_TEXT } from "./recent-jobs-library-helpers.js";
 import { useLibraryServices } from "../library-services-context.js";
 
@@ -52,10 +53,14 @@ export function RecentJobsLibrary({ onBatchModeChange }: { onBatchModeChange?: (
 
   const items = Array.isArray(recentJobs.items) ? recentJobs.items : [];
 
+  // 隐藏合集：只在图书馆页把选中的合集里的书滤掉（合集页不受影响）。
+  const hiddenCollections = useLibraryHiddenCollections(collectionsController);
+
   const { statusCounts, visibleItems } = useRecentJobsListDerivation({
     items,
     statusFilter,
     sortMode,
+    hiddenDocumentIds: hiddenCollections.hiddenDocumentIds,
   });
 
   const {
@@ -135,6 +140,11 @@ export function RecentJobsLibrary({ onBatchModeChange }: { onBatchModeChange?: (
                 statusFilter={statusFilter}
                 setStatusFilter={setStatusFilter}
                 statusCounts={statusCounts}
+                collections={hiddenCollections.collections}
+                hiddenCollectionIds={hiddenCollections.hiddenCollectionIds}
+                onToggleHiddenCollection={hiddenCollections.toggleHiddenCollection}
+                onShowAllHiddenCollections={hiddenCollections.showAllHiddenCollections}
+                onRefreshCollections={hiddenCollections.refreshCollections}
               />
             )}
           />

@@ -77,7 +77,7 @@ test("接线：宿主不给端口就没有提问入口；? 只在选着书页上
   assert.match(app, /<ReaderExtensionOutlets extensions=\{BUILTIN_READER_EXTENSIONS\} \/>/);
   assert.doesNotMatch(app, /useReaderAsk|readerAsk\./, "阅读页不再直接接提问");
   const { BUILTIN_READER_EXTENSIONS } = await import("../../../packages/reader/src/extensions/builtin.ts");
-  assert.ok(BUILTIN_READER_EXTENSIONS.some((extension) => extension.id === "ask" && extension.title === "提问"), "提问不在内置扩展里");
+  assert.ok(!BUILTIN_READER_EXTENSIONS.some((extension) => extension.id === "ask"), "提问功能已取消，不该再登记");
   const extension = readFileSync(new URL("../../../packages/reader/src/ask/ReaderAskExtension.tsx", import.meta.url), "utf8");
   assert.match(extension, /const contribution = useMemo<ReaderContribution>\(\(\) => \(enabled \? \{/, "没端口就什么都不登记");
   // 11-27：小球里有「提问」，不带出处地开 / 关这本书的主对话（新书还没问过时也找得到入口）。

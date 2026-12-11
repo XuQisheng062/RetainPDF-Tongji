@@ -16,6 +16,8 @@ type LibraryToolbarProps = {
 };
 
 const SORT_OPTIONS = [
+  { value: "translated", label: "翻译完成" },
+  { value: "letter", label: "首字母" },
   { value: "updated", label: "最近更新" },
   { value: "created", label: "最近上传" },
   { value: "opened", label: "最近阅读" },

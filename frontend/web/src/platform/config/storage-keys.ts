@@ -17,3 +17,6 @@ export const HOME_RETURN_STORAGE_KEY = "retainpdf.home.return.v1";
 
 /** 皮肤：当前皮肤 id（localStorage）。真值在 @retainpdf/ui/theme（网页和阅读器共用）。 */
 export { THEME_STORAGE_KEY } from "@retainpdf/ui/theme";
+
+/** 图书馆：在「全部书库」里隐藏掉的合集 id（localStorage，只影响图书馆列表）。 */
+export const LIBRARY_HIDDEN_COLLECTIONS_STORAGE_KEY = "retainpdf.library.hidden-collections.v1";

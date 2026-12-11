@@ -25,6 +25,8 @@ import {
   type ReaderHudContextValue,
 } from "./components/react-pdf/reader-context.js";
 import { createRegionHoverStore } from "./shared/state/region-hover-store.js";
+import { useReaderUndoShortcut } from "./shared/state/reader-undo.js";
+import { useReaderColorCycleShortcut } from "./shared/state/reader-color-cycle.js";
 import { ReaderBarTools } from "./components/react-pdf/ReaderBarTools.js";
 import { ReaderFinderToggles } from "./components/react-pdf/ReaderFinder.js";
 import { ReaderTocMinimap } from "./components/react-pdf/ReaderTocMinimap.js";
@@ -110,6 +112,9 @@ export function ReaderAppReactPdf() {
   // 键盘与 UI 共用同一「可见模式」真源：paneComposition.visibleMode。
   // 「0」重置缩放据此取模式默认，避免与 HUD/网格显示的模式脱节。
   const { docDark, toggleDocDark } = useReaderDocTheme();
+  // 全局撤销/重做和换色：Ctrl/⌘+Z、Ctrl+Y，Ctrl+Shift+C 切上一次工具的四个颜色（输入框里不抢）。
+  useReaderUndoShortcut();
+  useReaderColorCycleShortcut();
   useReaderKeyboard({
     toggleDocDark,
     mode: visiblePdfMode,

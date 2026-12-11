@@ -20,3 +20,100 @@
   opacity: 0.38;
   mix-blend-mode: screen;
 }
+
+/* 评注（2026-12-02）：米黄色高亮 + 页边小圆标 + 写感悟的小卡片。 */
+:root {
+  --reader-annotation-highlight: #f1e3bb;
+}
+
+:root[data-reader-doc="dark"] {
+  --reader-annotation-highlight: #7b6a38;
+}
+
+.reader-annotation-markers {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.reader-annotation-marker {
+  position: absolute;
+  right: 3px;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+  border-radius: 50%;
+  background: var(--reader-annotation-highlight, #f1e3bb);
+  color: color-mix(in srgb, var(--ink) 72%, var(--muted));
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 16%, transparent);
+  transform: translateY(-50%);
+  cursor: var(--cursor-pointer, pointer);
+  pointer-events: auto;
+}
+
+.reader-annotation-marker:hover,
+.reader-annotation-marker:focus-visible {
+  background: color-mix(in srgb, var(--gold) 42%, var(--paper));
+  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.reader-annotation-composer {
+  position: fixed;
+  z-index: calc(var(--z-dialog, 95) + 2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--line));
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+.reader-annotation-quote {
+  max-height: 3.2em;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  border-left: 3px solid var(--reader-annotation-highlight, #f1e3bb);
+  padding-left: 8px;
+}
+
+.reader-annotation-input {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, var(--line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--paper) 88%, var(--bg));
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reader-annotation-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reader-annotation-spacer {
+  flex: 1;
+}
+
+.reader-annotation-delete {
+  color: var(--danger);
+}
+
+.reader-annotation-save {
+  background: var(--ink);
+  color: var(--paper);
+}
+
